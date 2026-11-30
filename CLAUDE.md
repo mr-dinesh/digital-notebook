@@ -30,7 +30,7 @@ This monorepo lives at [github.com/mr-dinesh/digital-notebook](https://github.co
 | `links-inbox/` | Phone share target → KV queue → nightly commit of a daily links page to the blog · [live](https://mrdee.in/links/) | Cloudflare Worker + KV + PWA | [links-inbox](https://github.com/mr-dinesh/links-inbox) |
 | `leaksite-india-monitor/` | India-focused ransomware leak-site victim pull from ransomware.live + RansomLook, 90-day window | Python 3 + DuckDB | — |
 | `model-watch/` | Weekly GitHub Action: checks every AI model the projects use is still offered, and probes the live AI endpoints; opens an issue on failure | Python 3 (stdlib) + GitHub Actions | — |
-| `lab-scripts/` | Lab-box control scripts (Hermes gateway, low-power mode, Tailscale), two-letter ssh aliases, MATE launchers; `install.sh` symlinks them into `~/.local/bin` | Bash | [lab-scripts](https://github.com/mr-dinesh/lab-scripts) (private) |
+| `lab-scripts/` | Lab-box control scripts (Hermes gateway, low-power mode, Tailscale, `sysup` apt updates), two-letter ssh aliases, MATE launchers; `install.sh` symlinks them into `~/.local/bin`; `setup/miniflux.sh` sets up the RSS server (see Miniflux below) | Bash | [lab-scripts](https://github.com/mr-dinesh/lab-scripts) (private) |
 | `diwali-card/` | Animated Deepavali greeting card (Kannada + English), diyas light in sequence · [live](https://s.mrdee.in/diwali) | Vanilla HTML/JS (no server), Cloudflare Pages `diwali-2026` | [diwali-card](https://github.com/mr-dinesh/diwali-card) |
 | `wisdombot/` | Private Telegram bot: answers a real-life problem with one verbatim Stoic quote (Marcus, Seneca, Epictetus) + a short "Do:" line | Cloudflare Worker + Workers AI + Vectorize | [wisdombot](https://github.com/mr-dinesh/wisdombot) |
 | `droidlab/` | Personal Android app testing lab: static analysis, dynamic (mitmproxy + Frida), isolated malware sandbox, UI tests. Phases 1–2 done 2026-11-26 (MobSF static; API 36 ARM-translation emulator + Frida + mitmproxy); see `droidlab/PLAN.md` | Docker + Android emulator + MobSF + Frida | [droidlab](https://github.com/mr-dinesh/droidlab) (private) |
@@ -147,6 +147,19 @@ docker compose up -d
 - Icecast in the container runs as uid 101 (`icecast2` in `moul/icecast`), so mode 600 alone makes it exit with `Permission denied` / `XML config parsing error`. The script adds a read ACL for that uid (`setfacl -m u:101:r`, needs the `acl` package); override with `ICECAST_CONTAINER_UID` if the image changes. On this host uid 101 is `uuidd`.
 - `radio.liq` reads `ICECAST_SOURCE_PASSWORD` from the environment via `environment.get()` and shuts down if it's empty. Docker Compose passes it through from `.env` and fails fast if unset.
 - Values must not contain `&`, `<`, or `>` — they land in XML text nodes unescaped. The generator rejects them.
+
+---
+
+## Miniflux (RSS server)
+
+Self-hosted feed reader on the lab box, read on Android in ReadYou · [https://lab.aegean-komodo.ts.net](https://lab.aegean-komodo.ts.net) (tailnet only). Set up 2026-11-30 by `lab-scripts/setup/miniflux.sh` (`sudo bash`, re-runnable; run it in a normal terminal, since sudo can't prompt through Claude's shell).
+
+- Miniflux and Postgres come from **apt, not Docker**, because `hermes-lowpower` stops Docker; both keep running in low-power mode.
+- Postgres is reached over its Unix socket with peer auth (OS user `miniflux` = DB role `miniflux`), so there is no database password. Config: `/etc/miniflux/miniflux.conf` (`DATABASE_URL`, `LISTEN_ADDR=127.0.0.1:8070`, `BASE_URL`). Port 8080 is taken.
+- `tailscale serve --bg --https=443 http://127.0.0.1:8070` puts it on the box's MagicDNS name with a real certificate. Check with `tailscale serve status`.
+- ReadYou uses the **Google Reader** account type with the separate app login from Miniflux **Settings → Integrations → Google Reader**, not the web login. "Unauthorized" in ReadYou plus `unable to find this user` in `journalctl -u miniflux` means that integration isn't enabled or the username differs.
+- Reset the web login: `sudo -u miniflux miniflux -c /etc/miniflux/miniflux.conf -reset-password`.
+- The Debian package starts Miniflux on install with its own config and crash-loops into systemd's start limit; run `systemctl reset-failed miniflux` before restarting. On a package upgrade, keep the local `miniflux.conf` if ucf asks.
 
 ---
 
