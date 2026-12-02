@@ -30,7 +30,7 @@ This monorepo lives at [github.com/mr-dinesh/digital-notebook](https://github.co
 | `links-inbox/` | Phone share target → KV queue → nightly commit of a daily links page to the blog · [live](https://mrdee.in/links/) | Cloudflare Worker + KV + PWA | [links-inbox](https://github.com/mr-dinesh/links-inbox) |
 | `leaksite-india-monitor/` | India-focused ransomware leak-site victim pull from ransomware.live + RansomLook, 90-day window | Python 3 + DuckDB | — |
 | `model-watch/` | Weekly GitHub Action: checks every AI model the projects use is still offered, and probes the live AI endpoints; opens an issue on failure | Python 3 (stdlib) + GitHub Actions | — |
-| `lab-scripts/` | Lab-box control scripts (Hermes gateway, low-power mode, Tailscale, `sysup` apt updates), two-letter ssh aliases, MATE launchers; `install.sh` symlinks them into `~/.local/bin`; `setup/miniflux.sh` sets up the RSS server (see Miniflux below) | Bash | [lab-scripts](https://github.com/mr-dinesh/lab-scripts) (private) |
+| `lab-scripts/` | Lab-box control scripts (Hermes gateway, low-power mode, Tailscale, `sysup` apt updates), two-letter ssh aliases, MATE launchers; `install.sh` symlinks them into `~/.local/bin`; `setup/miniflux.sh` sets up the RSS server (see Miniflux below); `vault-transcribe` turns Obsidian voice notes into text (see Obsidian below) | Bash | [lab-scripts](https://github.com/mr-dinesh/lab-scripts) (private) |
 | `diwali-card/` | Animated Deepavali greeting card (Kannada + English), diyas light in sequence · [live](https://s.mrdee.in/diwali) | Vanilla HTML/JS (no server), Cloudflare Pages `diwali-2026` | [diwali-card](https://github.com/mr-dinesh/diwali-card) |
 | `wisdombot/` | Private Telegram bot: answers a real-life problem with one verbatim Stoic quote (Marcus, Seneca, Epictetus) + a short "Do:" line | Cloudflare Worker + Workers AI + Vectorize | [wisdombot](https://github.com/mr-dinesh/wisdombot) |
 | `droidlab/` | Personal Android app testing lab: static analysis, dynamic (mitmproxy + Frida), isolated malware sandbox, UI tests. Phases 1–2 done 2026-11-26 (MobSF static; API 36 ARM-translation emulator + Frida + mitmproxy); see `droidlab/PLAN.md` | Docker + Android emulator + MobSF + Frida | [droidlab](https://github.com/mr-dinesh/droidlab) (private) |
@@ -162,6 +162,18 @@ Self-hosted feed reader on the lab box, read on Android in ReadYou · [https://l
 - The server address needs the trailing slash: `/fever` without it is a 404. A working sync logs `[Fever] User authenticated successfully` per request; a bad key logs `[Fever] No user found with the API key provided`. If neither appears, the app isn't reaching Miniflux (wrong address, or Tailscale off on the phone).
 - Reset the web login: `sudo -u miniflux miniflux -c /etc/miniflux/miniflux.conf -reset-password`.
 - The Debian package starts Miniflux on install with its own config and crash-loops into systemd's start limit; run `systemctl reset-failed miniflux` before restarting. On a package upgrade, keep the local `miniflux.conf` if ucf asks.
+
+---
+
+## Obsidian voice notes (Syncthing + Whisper)
+
+Phone Obsidian vault synced to the lab box, where voice recordings are transcribed into the notes. Set up 2026-12-02.
+
+- Syncthing (apt, user service `syncthing.service`, GUI 127.0.0.1:8384) syncs the phone's `Documents/MRD_Obsid_notes` (Syncthing-Fork on the Pixel 7a) with `~/Obsidian/MRD_Obsid_notes`. Folder id `rknry-3ugp4`, send & receive, trash-can versioning for 30 days on the lab side. The lab `.stignore` skips `.obsidian/workspace*.json` and `.obsidian/cache`. The phone connects over Tailscale or the LAN.
+- `lab-scripts/bin/vault-transcribe` runs every 2 minutes from the user timer `vault-transcribe.timer`. It transcribes new audio files with faster-whisper `medium` (int8, 4 threads, nice 19, because the box has reset under all-core load) and writes a `> [!quote] Transcript (Whisper, unedited)` callout under the note's `![[recording]]` embed. A recording no note embeds goes into today's daily note (`Daily Journal/`). Files younger than 60 s are left for the next run.
+- State: `~/.local/state/vault-transcribe/done.json`. A failed file is marked `error`; delete its entry to retry. `vault-transcribe --list` previews; `VT_MODEL`, `VT_LANG` override the defaults.
+- Setup: `bash lab-scripts/setup/vault-transcribe.sh` (no sudo) builds `~/.local/share/vault-transcribe/venv`. It pins `av<16`: PyAV 16 dropped the `metadata_errors` argument faster-whisper still passes.
+- Obsidian's Audio recorder core plugin is on, with start/stop on the mobile toolbar. To change `.obsidian/` settings from the lab box, force-stop Obsidian on the phone first (`adb shell am force-stop md.obsidian`), or it writes its own copy back.
 
 ---
 
