@@ -34,7 +34,7 @@ This monorepo lives at [github.com/mr-dinesh/digital-notebook](https://github.co
 | `diwali-card/` | Animated Deepavali greeting card (Kannada + English), diyas light in sequence · [live](https://s.mrdee.in/diwali) | Vanilla HTML/JS (no server), Cloudflare Pages `diwali-2026` | [diwali-card](https://github.com/mr-dinesh/diwali-card) |
 | `wisdombot/` | Private Telegram bot: answers a real-life problem with one verbatim Stoic quote (Marcus, Seneca, Epictetus) + a short "Do:" line | Cloudflare Worker + Workers AI + Vectorize | [wisdombot](https://github.com/mr-dinesh/wisdombot) |
 | `droidlab/` | Personal Android app testing lab: static analysis, dynamic (mitmproxy + Frida), isolated malware sandbox, UI tests. Phases 1–2 done 2026-11-26 (MobSF static; API 36 ARM-translation emulator + Frida + mitmproxy); see `droidlab/PLAN.md` | Docker + Android emulator + MobSF + Frida | [droidlab](https://github.com/mr-dinesh/droidlab) (private) |
-| `rklaxman-bot/` | Daily Mastodon post about R.K. Laxman and the Common Man: a cartoon from `data/cartoons.json` matched to a news headline (RSS keyword match, no AI; described in words, never the image, which is copyright TOI), else sourced facts, quotes, article links. Workflow disabled until the new account's token is set | Python 3 (stdlib) + GitHub Actions | [rklaxman-bot](https://github.com/mr-dinesh/rklaxman-bot) (private) |
+| `rklaxman-bot/` | Daily Bluesky post ([@rklaxmanbot.bsky.social](https://bsky.app/profile/rklaxmanbot.bsky.social)) about R.K. Laxman and the Common Man: a cartoon from `data/cartoons.json` matched to a news headline (RSS keyword match, no AI; described in words, never the image, which is copyright TOI), else sourced facts, quotes, article links. Live 2026-12-02 | Python 3 (stdlib) + GitHub Actions | [rklaxman-bot](https://github.com/mr-dinesh/rklaxman-bot) (private) |
 | `slashsec` ¹ | Slashdot-style cybersecurity news dashboard — live RSS + AI summaries · [live](https://slashsec.mrdinesh.workers.dev/) | Cloudflare Worker + Workers AI | [SlashSec...](https://github.com/mr-dinesh/SlashSec_style-Infosec-RSS-Dashboard) |
 
 ¹ `slashsec` is a separate repo, not a subdirectory — local path: `/home/tester/Desktop/repos/SlashSec_style-Infosec-RSS-Dashboard/`
@@ -574,6 +574,32 @@ INGEST_TOKEN=... python3 -I build/ingest.py https://wisdombot.mrdinesh.workers.d
 - Full passages for `/source` are static assets (`corpus/public/p/<shard>.json`), not KV: the free plan allows only 1,000 KV writes a day. KV `STATE` holds only the last question (1 h TTL) for `/more`.
 - Secrets: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `ALLOWED_USER_IDS` (plural; a typo makes the bot silent), `INGEST_TOKEN`. Set them in a normal terminal; `wrangler secret put` prompts don't work through `!`.
 - Replies only when asked: one quote + `Do:`; small talk gets a one-line nudge; there is no cron.
+
+---
+
+## rklaxman-bot
+
+### Running
+```bash
+cd rklaxman-bot
+python3 bot.py --dry-run                     # today's post, nothing sent (live RSS)
+python3 bot.py --dry-run --date 2026-10-24   # test a date; --no-news skips matching
+```
+Workflow `post.yml` posts daily at 09:00 IST (`dry_run` input for testing); live since 2026-12-02. Secrets: `BSKY_HANDLE`, `BSKY_APP_PASSWORD` (app password). Mastodon is optional: setting `MASTODON_ACCESS_TOKEN` (+ `MASTODON_INSTANCE_URL`) makes it post there too; a failure on either platform fails the run.
+
+### Architecture
+- Daily order: dated "on this day" post (`data/posts.json`) → cartoon matched to a headline (`data/cartoons.json` + `news.py`) → rotating fact/quote/reading link. `data/posted.json` keys: `id`, `id@year`, `c<id>:<date>`; a cartoon rests 90 days.
+- Posts are built as segments (text, link, tag) and measured per platform: Bluesky's limit is 300 graphemes, links display as their domain via facets, hashtags are live; Mastodon gets full URLs (500, links count 23). A cartoon whose caption won't fit goes out on Bluesky as a two-post thread (headline + caption, then description + source); one (the "in triplicate" factory) is skipped there.
+- **No cartoon images, ever**: "You Said It" is copyright Bennett, Coleman until 2075. Posts give the headline + link, a description written for the bot, the caption as quoted by the source, and the source link.
+- `news.py`: RSS from The Hindu, Indian Express (403 from GitHub runners, skipped), Mint, BBC India/World. Keyword match, no AI. CAPS keywords are case-sensitive; `GENERIC` words need a second hit; `SOMBRE` skips death/violence/disaster headlines (so flood headlines never match). After adding keywords, check matches against live headlines: single loose words mis-matched in testing (Gandhi→Rahul Gandhi, Iraq→OPEC, CPI→CPI(M)).
+
+### Cartoon research (62 entries, 2026-12-02)
+- Verify every caption against its source before adding; record doubts in `note` (conflicting dates, quotes from memory, SBI-commissioned work).
+- Useful sources: Live History India (E.P. Unny), Open "He Said It", Devadawson's essay (indianwritinginenglish.uohyd.ac.in), Sarkar in Karatoya (NBU PDF), New Internationalist 1973, The World (PRI), DAG, DNA (Padmanabhan), Gulf News, The Week.
+- 11 entries come from the owner's scanned "Genius of Laxman" PDF (`url: null`, unverified against originals).
+- Blocked (403): Deccan Herald, The Diplomat, Business Standard, Patrika, Moneylife, newsclick, magzter, Medium, passey.info. Don't cite fan blogs (yousaidit-rklaxman.blogspot) or Scribd book copies.
+- Still uncovered: power cuts, trains, buses, hospitals, schools, garbage, pollution. Free online sources are exhausted; next step is the books (*Brushing Up the Years*, *The Best of Laxman*) or the Pune museum.
+- Left out as risky for auto-matching: Partition "Traitors", Sikh-militancy toys, Ambedkar fence, motorcycle-burning "patriot".
 
 ---
 
