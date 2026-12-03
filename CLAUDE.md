@@ -30,7 +30,7 @@ This monorepo lives at [github.com/mr-dinesh/digital-notebook](https://github.co
 | `links-inbox/` | Phone share target → KV queue → nightly commit of a daily links page to the blog · [live](https://mrdee.in/links/) | Cloudflare Worker + KV + PWA | [links-inbox](https://github.com/mr-dinesh/links-inbox) |
 | `leaksite-india-monitor/` | India-focused ransomware leak-site victim pull from ransomware.live + RansomLook, 90-day window | Python 3 + DuckDB | — |
 | `model-watch/` | Weekly GitHub Action: checks every AI model the projects use is still offered, and probes the live AI endpoints; opens an issue on failure | Python 3 (stdlib) + GitHub Actions | — |
-| `lab-scripts/` | Lab-box control scripts (Hermes gateway, low-power mode, Tailscale, `sysup` apt updates), two-letter ssh aliases, MATE launchers; `install.sh` symlinks them into `~/.local/bin`; `setup/miniflux.sh` sets up the RSS server (see Miniflux below); `vault-transcribe` turns Obsidian voice notes into text (see Obsidian below) | Bash | [lab-scripts](https://github.com/mr-dinesh/lab-scripts) (private) |
+| `lab-scripts/` | Lab-box control scripts (Hermes gateway, low-power mode, Tailscale, `sysup` apt updates), two-letter ssh aliases, MATE launchers; `install.sh` symlinks them into `~/.local/bin`; `setup/miniflux.sh` sets up the RSS server (see Miniflux below); `vault-transcribe` turns Obsidian voice notes into text (see Obsidian below); `lmde-vm` starts the LMDE VM (see LMDE VM below) | Bash | [lab-scripts](https://github.com/mr-dinesh/lab-scripts) (private) |
 | `diwali-card/` | Animated Deepavali greeting card (Kannada + English), diyas light in sequence · [live](https://s.mrdee.in/diwali) | Vanilla HTML/JS (no server), Cloudflare Pages `diwali-2026` | [diwali-card](https://github.com/mr-dinesh/diwali-card) |
 | `wisdombot/` | Private Telegram bot: answers a real-life problem with one verbatim Stoic quote (Marcus, Seneca, Epictetus) + a short "Do:" line; hourly mindfulness quote 09:00–21:00 IST (cron, `mindful.js`) | Cloudflare Worker + Workers AI + Vectorize | [wisdombot](https://github.com/mr-dinesh/wisdombot) (private) |
 | `droidlab/` | Personal Android app testing lab: static analysis, dynamic (mitmproxy + Frida), isolated malware sandbox, UI tests. Phases 1–2 done 2026-11-26 (MobSF static; API 36 ARM-translation emulator + Frida + mitmproxy); see `droidlab/PLAN.md` | Docker + Android emulator + MobSF + Frida | [droidlab](https://github.com/mr-dinesh/droidlab) (private) |
@@ -175,6 +175,17 @@ Phone Obsidian vault synced to the lab box, where voice recordings are transcrib
 - State: `~/.local/state/vault-transcribe/done.json`. A failed file is marked `error`; delete its entry to retry. `vault-transcribe --list` previews; `VT_MODEL`, `VT_LANG` override the defaults.
 - Setup: `bash lab-scripts/setup/vault-transcribe.sh` (no sudo) builds `~/.local/share/vault-transcribe/venv`. It pins `av<16`: PyAV 16 dropped the `metadata_errors` argument faster-whisper still passes.
 - Obsidian's Audio recorder core plugin is on, with start/stop on the mobile toolbar. To change `.obsidian/` settings from the lab box, force-stop Obsidian on the phone first (`adb shell am force-stop md.obsidian`), or it writes its own copy back.
+
+---
+
+## LMDE VM (libvirt)
+
+LMDE 6 Cinnamon guest on the lab box's QEMU/KVM, installed 2026-12-03. Domain `lmde6` on `qemu:///system` (no sudo: `tester` is in `kvm` + `libvirt`): 4 vCPUs (keep VMs small; the box has reset under all-core load), 4 GB RAM, UEFI + Secure Boot, `default` NAT network.
+
+- Disk `/hdd/home/tester/vms/lmde6.qcow2` (40 GB, grows on use); ISOs live in `/hdd/home/tester/ISOs/`.
+- Launcher: "LMDE VM" desktop icon → `lab-scripts/bin/lmde-vm` starts the domain if needed and opens `virt-manager --show-domain-console`; its "Shut down" action / `lmde-vm stop` does an ACPI shutdown.
+- Display is **VNC** (127.0.0.1), not SPICE: `gir1.2-spiceclientgtk-3.0` isn't installed, so virt-manager can't open SPICE consoles. Installing it (sudo) would allow SPICE back (clipboard, auto-resize).
+- `virt-install --cdrom` ejects the ISO once the domain is restarted; to boot the installer again, re-attach it with `virt-xml lmde6 --edit target.dev=sda --disk path=<iso>` and `--boot cdrom,hd`. Booted with an empty CD and no OS, OVMF drops into its setup menu.
 
 ---
 
