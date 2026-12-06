@@ -535,7 +535,7 @@ wrangler dev --local   # needs .dev.vars with ADMIN_PASSWORD (gitignored)
 - Shares are queued in KV `LINKS` as `q:<IST date>:<ms>-<rand>`. Cron `0 18 * * *` (23:30 IST) commits each date's queue to `digital-journal` as `content/links/<date>.md` via the GitHub contents API, authored as M R Dinesh (noreply). The queue is deleted only after the commit succeeds. **Publish now** in the app does the same on demand.
 - Secrets: `ADMIN_PASSWORD` (Bearer auth; fails closed if unset) and `GITHUB_TOKEN` (fine-grained PAT, digital-journal only, Contents RW).
 - Titles and notes are HTML- and Markdown-escaped because the blog has goldmark `unsafe = true`.
-- `compatibility_date` is capped at what local `workerd` supports (2026-04-22 with wrangler 4.83).
+- `compatibility_date` is 2026-04-22, the newest that wrangler 4.83 accepted. Since 2026-12-06 the lab box runs wrangler 4.171 on Node 24 (Node 20 is gone; wrangler ≥ 4.87 needs Node 22+), so newer dates work locally too.
 - `public/index.html` loads `style.css?v=<date>` and `app.js?v=<date>`. **Bump the date (add `-2` for a second deploy that day) whenever either file changes**, or the installed PWA keeps serving its cached copy.
 
 ---
@@ -700,4 +700,4 @@ Customisable Bangalore daily weather page · [live](https://mrdee.in/weather/) �
 - View state (window, custom range, day, up to 3 compare years, panel order/visibility) lives in the URL hash; panels and theme are also saved in `localStorage`.
 - Two looks, Almanac (light) and Instrument (dark), switched by `data-theme` on `<html>`; `theme.js` sets it in `<head>` before first paint. CSP is `script-src 'self'`, so no inline JS. Compare-year colours (`--c1..--c3`) were checked for colour-blind separation in both themes; re-validate if you change them.
 - Bump the `?v=` query on the CSS/JS links in `index.html` when either file changes.
-- Local run (no Hugo needed): `cd /home/tester/Desktop/repos/digital-journal && wrangler pages dev static --compatibility-date=2026-04-22` → `http://localhost:8788/weather/`. Local workerd rejects newer compatibility dates.
+- Local run (no Hugo needed): `cd /home/tester/Desktop/repos/digital-journal && wrangler pages dev static --compatibility-date=2026-04-22` → `http://localhost:8788/weather/`. (The date was a workerd cap under wrangler 4.83; wrangler 4.171 accepts newer ones.)
