@@ -620,7 +620,7 @@ Workflow `post.yml` posts daily at 09:00 IST (`dry_run` input for testing); live
 - **No cartoon images, ever**: "You Said It" is copyright Bennett, Coleman until 2075. Posts give the headline + link, a description written for the bot, the caption as quoted by the source, and the source link.
 - `news.py`: RSS from The Hindu, Indian Express (403 from GitHub runners, skipped), Mint, BBC India/World. Keyword match, no AI. CAPS keywords are case-sensitive; `GENERIC` words need a second hit; `SOMBRE` skips death/violence/disaster headlines (so flood headlines never match). After adding keywords, check matches against live headlines: single loose words mis-matched in testing (Gandhi→Rahul Gandhi, Iraq→OPEC, CPI→CPI(M)).
 
-### Cartoon research (62 entries, 2026-12-02)
+### Cartoon research (62 entries, 2026-12-02; the 11 PDF scans retired 2026-12-07)
 - Verify every caption against its source before adding; record doubts in `note` (conflicting dates, quotes from memory, SBI-commissioned work).
 - Useful sources: Live History India (E.P. Unny), Open "He Said It", Devadawson's essay (indianwritinginenglish.uohyd.ac.in), Sarkar in Karatoya (NBU PDF), New Internationalist 1973, The World (PRI), DAG, DNA (Padmanabhan), Gulf News, The Week.
 - 11 entries come from the owner's scanned "Genius of Laxman" PDF (`url: null`, unverified against originals).
