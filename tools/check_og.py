@@ -5,13 +5,19 @@ Checks the live HTML, not the local source -- the two drift whenever a
 wrangler deploy is forgotten. Also HEADs each og:image so a card that 404s
 is caught here rather than in a chat preview.
 
-Usage: python3 tools/check_og.py
+Also checks every mrdee.in post that sets its own card (`images: ["og/x.png"]`
+in its front matter, drafts skipped), read from the local digital-journal repo:
+the live page must exist and name exactly that card, not the site-wide fallback.
+
+Usage: python3 tools/check_og.py            sites + posts
+       python3 tools/check_og.py --sites    the fixed site list only
 Exits non-zero if anything is missing.
 """
 
 import re
 import sys
 import urllib.request
+from pathlib import Path
 
 REQUIRED = ["og:title", "og:description", "og:image", "og:url", "twitter:card"]
 
@@ -26,7 +32,31 @@ URLS = [
     "https://s.mrdee.in/links",
 ]
 
+BLOG = Path("/home/tester/Desktop/repos/digital-journal")
+BLOG_URL = "https://mrdee.in"
+
 UA = {"User-Agent": "og-check/1.0 (+https://mrdee.in)"}
+
+
+def blog_posts():
+    """(url, expected card URL) for each non-draft post with its own card.
+    content/<section>/<name>.md is served at /<section>/<name>/ (no slug/url
+    overrides are used in this repo)."""
+    out = []
+    for md in sorted((BLOG / "content").rglob("*.md")):
+        if md.name.startswith("_"):
+            continue
+        text = md.read_text(encoding="utf-8", errors="replace")
+        fm = re.match(r"---\n(.*?)\n---", text, re.S)
+        if not fm:
+            continue
+        head = fm.group(1)
+        img = re.search(r'^images:\s*\[\s*"([^"]+)"', head, re.M)
+        if not img or re.search(r"^draft:\s*true", head, re.M):
+            continue
+        rel = md.relative_to(BLOG / "content").with_suffix("")
+        out.append((f"{BLOG_URL}/{rel.as_posix()}/", f"{BLOG_URL}/{img.group(1).lstrip('/')}"))
+    return out
 
 
 def fetch(url, method="GET"):
@@ -37,7 +67,13 @@ def fetch(url, method="GET"):
 
 def main():
     failures = []
-    for url in URLS:
+    checks = [(u, None) for u in URLS]
+    if "--sites" not in sys.argv:
+        if BLOG.is_dir():
+            checks += blog_posts()
+        else:
+            print(f"note: {BLOG} not found, skipping blog posts")
+    for url, expected in checks:
         try:
             _, _, body = fetch(url)
         except Exception as e:
@@ -52,6 +88,8 @@ def main():
         m = re.search(r'og:image"\s+content="([^"]+)"', html)
         if m:
             img = m.group(1)
+            if expected and img != expected:
+                missing.append(f"og:image is {img}, front matter says {expected}")
             if not img.startswith("https://"):
                 missing.append("og:image is not absolute")
             else:
@@ -74,9 +112,9 @@ def main():
             print(f"ok    {url}  ({img_ok})")
 
     if failures:
-        print(f"\n{len(failures)} of {len(URLS)} pages need attention")
+        print(f"\n{len(failures)} of {len(checks)} pages need attention")
         return 1
-    print(f"\nall {len(URLS)} pages have complete social cards")
+    print(f"\nall {len(checks)} pages have complete social cards")
     return 0
 
 
