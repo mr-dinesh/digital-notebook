@@ -612,7 +612,7 @@ cd rklaxman-bot
 python3 bot.py --dry-run                     # today's post, nothing sent (live RSS)
 python3 bot.py --dry-run --date 2026-10-24   # test a date; --no-news skips matching
 ```
-Workflow `post.yml` posts daily at 09:00 IST (`dry_run` input for testing); live since 2026-12-02. GitHub's cron skipped 12-03 entirely and started other days ~8 h late, so the lab box also fires `gh workflow run` at 09:00 IST from the user timer `rklaxman-trigger.timer` (copy of the hn-blackout one, 2026-12-07); `data/posted.json` makes the extra runs skip. Secrets: `BSKY_HANDLE`, `BSKY_APP_PASSWORD` (app password). Mastodon is optional: setting `MASTODON_ACCESS_TOKEN` (+ `MASTODON_INSTANCE_URL`) makes it post there too; a failure on either platform fails the run.
+Workflow `post.yml` posts daily at 09:00 IST (`dry_run` input for testing); live since 2026-12-02. GitHub's cron skipped 12-03 entirely and started other days ~8 h late, so the lab box also fires `gh workflow run` at 09:00 IST from the user timer `rklaxman-trigger.timer` (copy of the hn-blackout one, 2026-12-07); `data/posted.json` makes the extra runs skip. Runs before 08:00 IST exit without posting (`EARLIEST_HOUR`), since a delayed cron run past midnight posted the next day's item at 2 AM (2026-12-09). Secrets: `BSKY_HANDLE`, `BSKY_APP_PASSWORD` (app password). Mastodon is optional: setting `MASTODON_ACCESS_TOKEN` (+ `MASTODON_INSTANCE_URL`) makes it post there too; a failure on either platform fails the run.
 
 ### Architecture
 - Daily order: dated "on this day" post (`data/posts.json`) → cartoon matched to a headline (`data/cartoons.json` + `news.py`) → rotating fact/quote/reading link. `data/posted.json` keys: `id`, `id@year`, `c<id>:<date>`; a cartoon rests 90 days.
