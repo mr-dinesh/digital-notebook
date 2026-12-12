@@ -31,6 +31,7 @@ This monorepo lives at [github.com/mr-dinesh/digital-notebook](https://github.co
 | `leaksite-india-monitor/` | India ransomware leak-site victim pull, 90-day window | Python 3 + DuckDB | — |
 | `model-watch/` | Weekly check that every AI model the projects use still exists | Python 3 + GitHub Actions | — |
 | `lab-scripts/` | Lab-box control scripts and ssh aliases (see `lab-box-services` skill) | Bash | [lab-scripts](https://github.com/mr-dinesh/lab-scripts) (private) |
+| `lab-scripts/bin/ddgr` | Patched Debian ddgr 2.2 (DuckDuckGo CLI), symlinked into `~/.local/bin` ahead of `/usr/bin/ddgr`: bug + security fixes, keep-alive, current Chrome UA (header lists changes). "HTTP Error 202" = DDG IP block | Python 3 | upstream [jarun/ddgr](https://github.com/jarun/ddgr), release request #191 |
 | `diwali-card/` | Animated Deepavali card · [live](https://s.mrdee.in/diwali) | Vanilla HTML/JS, CF Pages `diwali-2026` | [diwali-card](https://github.com/mr-dinesh/diwali-card) |
 | `wisdombot/` | Private Telegram Stoic-quote bot | CF Worker + Workers AI + Vectorize | [wisdombot](https://github.com/mr-dinesh/wisdombot) (private) |
 | `droidlab/` | Android app testing lab (see `droidlab/PLAN.md`) | Docker + emulator + MobSF + Frida | [droidlab](https://github.com/mr-dinesh/droidlab) (private) |
