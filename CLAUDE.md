@@ -38,6 +38,7 @@ This monorepo lives at [github.com/mr-dinesh/digital-notebook](https://github.co
 | `rklaxman-bot/` | Daily Bluesky post about R.K. Laxman ([@rklaxmanbot.bsky.social](https://bsky.app/profile/rklaxmanbot.bsky.social)) | Python 3 + GitHub Actions; `draw/` CF Worker | [rklaxman-bot](https://github.com/mr-dinesh/rklaxman-bot) (private) |
 | `vivo-site/` | "Today" page served from the spare vivo phone · http://vivo:8080 | HTML/JS + Termux | [vivo-site](https://github.com/mr-dinesh/vivo-site) (private) |
 | `trivia-bot/` | Telegram [@dykIndiaTriviaBot](https://t.me/dykIndiaTriviaBot), India Wikipedia DYK | CF Worker + KV | [trivia-bot](https://github.com/mr-dinesh/trivia-bot) (private) |
+| `patchsmith/` | Windows 10/11 updater: GUI + engine + Inno Setup installer · [releases](https://github.com/mr-dinesh/patchsmith/releases) · post at mrdee.in/notes/patchsmith-keep-windows-updated/ | PowerShell + Inno Setup | [patchsmith](https://github.com/mr-dinesh/patchsmith) |
 | `slashsec` ¹ | Slashdot-style infosec news dashboard · [live](https://slashsec.mrdinesh.workers.dev/) | CF Worker + Workers AI | [SlashSec...](https://github.com/mr-dinesh/SlashSec_style-Infosec-RSS-Dashboard) |
 
 ¹ separate repo, local path `/home/tester/Desktop/repos/SlashSec_style-Infosec-RSS-Dashboard/`.
