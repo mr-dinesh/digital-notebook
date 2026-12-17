@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Post one image to X, Mastodon, Bluesky and Tumblr.
+"""Post one image to Mastodon, Bluesky and Tumblr.
 
-Usage: post_image.py IMAGE [-t TEXT] [-a ALT] [--only x,mastodon,bluesky,tumblr] [--dry-run]
+Usage: post_image.py IMAGE [-t TEXT] [-a ALT] [--only mastodon,bluesky,tumblr] [--dry-run]
 
 Credentials come from environment variables (never hard-code them):
-  X:        X_API_KEY X_API_SECRET X_ACCESS_TOKEN X_ACCESS_SECRET   (OAuth 1.0a, app needs Read+Write)
   Mastodon: MASTODON_BASE_URL (e.g. https://mastodon.social)  MASTODON_TOKEN (scope write:media write:statuses)
   Bluesky:  BSKY_HANDLE  BSKY_APP_PASSWORD  (an app password, not your login password)
   Tumblr:   TUMBLR_CONSUMER_KEY TUMBLR_CONSUMER_SECRET TUMBLR_TOKEN TUMBLR_TOKEN_SECRET TUMBLR_BLOG (blog name, e.g. myblog)
@@ -30,22 +29,6 @@ def shrink(data, limit):
         if buf.tell() <= limit:
             return buf.getvalue(), "image/jpeg"
     raise RuntimeError("could not shrink image under limit")
-
-def post_x(data, mime, text, alt):
-    from requests_oauthlib import OAuth1
-    k, ks, t, ts = need("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_SECRET")
-    auth = OAuth1(k, ks, t, ts)
-    r = requests.post("https://upload.twitter.com/1.1/media/upload.json",
-                      auth=auth, files={"media": ("image", data, mime)}, timeout=60)
-    r.raise_for_status()
-    mid = r.json()["media_id_string"]
-    if alt:
-        requests.post("https://upload.twitter.com/1.1/media/metadata/create.json", auth=auth,
-                      json={"media_id": mid, "alt_text": {"text": alt[:1000]}}, timeout=30)
-    r = requests.post("https://api.twitter.com/2/tweets", auth=auth,
-                      json={"text": text, "media": {"media_ids": [mid]}}, timeout=30)
-    r.raise_for_status()
-    return "https://x.com/i/status/" + r.json()["data"]["id"]
 
 def post_mastodon(data, mime, text, alt):
     base, tok = need("MASTODON_BASE_URL", "MASTODON_TOKEN")
@@ -95,15 +78,15 @@ def post_tumblr(data, mime, text, alt):
     r.raise_for_status()
     return "https://www.tumblr.com/%s/%s" % (blog, r.json()["response"]["id"])
 
-TARGETS = {"tumblr": post_tumblr, "x": post_x, "mastodon": post_mastodon, "bluesky": post_bluesky}
-LIMITS = {"tumblr": 4096, "x": 280, "mastodon": 500, "bluesky": 300}
+TARGETS = {"tumblr": post_tumblr, "mastodon": post_mastodon, "bluesky": post_bluesky}
+LIMITS = {"tumblr": 4096, "mastodon": 500, "bluesky": 300}
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("image")
     ap.add_argument("-t", "--text", default="Image of the day")
     ap.add_argument("-a", "--alt", default="Image of the day")
-    ap.add_argument("--only", default="x,mastodon,bluesky,tumblr")
+    ap.add_argument("--only", default="mastodon,bluesky,tumblr")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     data = open(a.image, "rb").read()

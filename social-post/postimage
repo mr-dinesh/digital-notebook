@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# postimage IMAGE [-t TEXT] [-a ALT] [--only x,mastodon,bluesky,tumblr] [--dry-run]
-# Loads credentials, runs post_image.py in its venv. X is skipped unless --only is given.
+# postimage IMAGE [-t TEXT] [-a ALT] [--only mastodon,bluesky,tumblr] [--dry-run]
+# Loads credentials, runs post_image.py in its venv.
 set -euo pipefail
 here="$(dirname "$(readlink -f "$0")")"
 set -a; source "$HOME/.config/social-post/env"; set +a
 args=("$@")
-case " $* " in *" --only "*) ;; *) args+=(--only mastodon,bluesky,tumblr);; esac
 exec "$HOME/.venvs/social-post/bin/python" "$here/post_image.py" "${args[@]}"

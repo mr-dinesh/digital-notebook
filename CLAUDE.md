@@ -39,7 +39,7 @@ This monorepo lives at [github.com/mr-dinesh/digital-notebook](https://github.co
 | `vivo-site/` | "Today" page served from the spare vivo phone · http://vivo:8080 | HTML/JS + Termux | [vivo-site](https://github.com/mr-dinesh/vivo-site) (private) |
 | `trivia-bot/` | Telegram [@dykIndiaTriviaBot](https://t.me/dykIndiaTriviaBot), India Wikipedia DYK | CF Worker + KV | [trivia-bot](https://github.com/mr-dinesh/trivia-bot) (private) |
 | `patchsmith/` | Windows 10/11 updater: GUI + engine + Inno Setup installer · [releases](https://github.com/mr-dinesh/patchsmith/releases) · post at mrdee.in/notes/patchsmith-keep-windows-updated/ | PowerShell + Inno Setup | [patchsmith](https://github.com/mr-dinesh/patchsmith) |
-| `social-post/` | `post_image.py`: post one image to X, Mastodon, Bluesky and Tumblr; credentials from env vars (see script docstring) | Python 3 + requests | — (monorepo only) |
+| `social-post/` | `postimage IMAGE -t TEXT -a ALT` (symlinked in `~/.local/bin`): post one image to Mastodon, Bluesky and Tumblr. Loads `~/.config/social-post/env`, runs `post_image.py` in `~/.venvs/social-post`; `--dry-run` previews. Posts are public, so don't re-run an image already posted | Python 3 + requests | — (monorepo only) |
 | `slashsec` ¹ | Slashdot-style infosec news dashboard · [live](https://slashsec.mrdinesh.workers.dev/) | CF Worker + Workers AI | [SlashSec...](https://github.com/mr-dinesh/SlashSec_style-Infosec-RSS-Dashboard) |
 
 ¹ separate repo, local path `/home/tester/Desktop/repos/SlashSec_style-Infosec-RSS-Dashboard/`.
