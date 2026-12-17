@@ -82,12 +82,16 @@ TARGETS = {"tumblr": post_tumblr, "mastodon": post_mastodon, "bluesky": post_blu
 LIMITS = {"tumblr": 4096, "mastodon": 500, "bluesky": 300}
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("image")
-    ap.add_argument("-t", "--text", default="Image of the day")
-    ap.add_argument("-a", "--alt", default="Image of the day")
-    ap.add_argument("--only", default="mastodon,bluesky,tumblr")
-    ap.add_argument("--dry-run", action="store_true")
+    ap = argparse.ArgumentParser(
+        prog="postimage",
+        description="Post one image to Mastodon, Bluesky and Tumblr (public posts; "
+                    "don't re-run an image already posted).",
+        epilog="Credentials: ~/.config/social-post/env (see post_image.py docstring).")
+    ap.add_argument("image", help="path to the image file")
+    ap.add_argument("-t", "--text", default="Image of the day", help="caption (default: %(default)s)")
+    ap.add_argument("-a", "--alt", default="Image of the day", help="alt text for the image")
+    ap.add_argument("--only", default="mastodon,bluesky,tumblr", help="comma list of networks (default: all three)")
+    ap.add_argument("--dry-run", action="store_true", help="show what would be posted, post nothing")
     a = ap.parse_args()
     data = open(a.image, "rb").read()
     mime = mimetypes.guess_type(a.image)[0] or "image/png"
