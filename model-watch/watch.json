@@ -20,7 +20,11 @@
     { "project": "rklaxman-draw",          "provider": "workers-ai", "model": "@cf/openai/gpt-oss-120b" },
     { "project": "rklaxman-draw",          "provider": "workers-ai", "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast" },
     { "project": "rklaxman-draw",          "provider": "workers-ai", "model": "@cf/black-forest-labs/flux-1-schnell" },
-    { "project": "rklaxman-draw",          "provider": "workers-ai", "model": "@cf/mistralai/mistral-small-3.1-24b-instruct" }
+    { "project": "rklaxman-draw",          "provider": "workers-ai", "model": "@cf/mistralai/mistral-small-3.1-24b-instruct" },
+    { "project": "hermes-tutor",           "provider": "gemini",     "model": "gemini-3.5-flash-lite" },
+    { "project": "hermes-tutor",           "provider": "gemini",     "model": "gemini-3.1-flash-lite" },
+    { "project": "hermes-tutor",           "provider": "openrouter", "model": "z-ai/glm-5.3:free" },
+    { "project": "hermes-tutor",           "provider": "openrouter", "model": "deepseek/deepseek-v4.1-flash-1017" }
   ],
   "probes": [
     {

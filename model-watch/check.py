@@ -99,7 +99,16 @@ def gemini_catalog(_args):
             return out
 
 
-CATALOGS = {"workers-ai": workers_ai_catalog, "groq": groq_catalog, "gemini": gemini_catalog}
+def openrouter_catalog(_args):
+    # public listing, no key needed
+    status, data = http("https://openrouter.ai/api/v1/models")
+    if status != 200 or not isinstance(data, dict):
+        raise RuntimeError(f"OpenRouter catalog HTTP {status}")
+    return {m["id"]: "" for m in data["data"]}
+
+
+CATALOGS = {"workers-ai": workers_ai_catalog, "groq": groq_catalog, "gemini": gemini_catalog,
+            "openrouter": openrouter_catalog}
 
 
 def dig(obj, path):
