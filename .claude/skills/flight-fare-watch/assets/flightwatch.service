@@ -1,0 +1,8 @@
+[Unit]
+Description=Flight fare check
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/flight-agent
+ExecStart=%h/flight-agent/.venv/bin/python -I %h/flight-agent/flightwatch.py --from AAA --to BBB --start YYYY-MM-DD --end YYYY-MM-DD --notify %h/Desktop/Vibecoding/lab-scripts/bin/notify
+Nice=19
