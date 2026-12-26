@@ -9,6 +9,8 @@ Lab-box control scripts (Hermes gateway, low-power mode, Tailscale, `sysup` apt 
 
 ## Miniflux (RSS server)
 
+**Moved to `inspiron` on 2026-12-26:** https://inspiron.aegean-komodo.ts.net (Debian 12, PostgreSQL 15, 2.2.6 from the GitHub .deb). The notes below describe the old lab install, now disabled with its database kept for rollback.
+
 Self-hosted feed reader on the lab box, read on Android in ReadYou · [https://lab.aegean-komodo.ts.net](https://lab.aegean-komodo.ts.net) (tailnet only). Set up 2026-11-30 by `lab-scripts/setup/miniflux.sh` (`sudo bash`, re-runnable; run it in a normal terminal, since sudo can't prompt through Claude's shell).
 
 - Miniflux and Postgres come from **apt, not Docker**, because `hermes-lowpower` stops Docker; both keep running in low-power mode.
